@@ -1,0 +1,18 @@
+{
+  "name": "email-nodejs",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test-smtp": "node test-smtp-connection.js"
+  },
+  "keywords": ["email", "smtp", "nodemailer"],
+  "author": "",
+  "license": "ISC",
+  "description": "Aplikasi kirim email menggunakan SMTP",
+  "dependencies": {
+    "nodemailer": "^6.9.8",
+    "dotenv": "^16.3.1"
+  }
+}

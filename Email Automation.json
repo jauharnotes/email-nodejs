@@ -1,0 +1,241 @@
+{
+  "name": "Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "chatId": "8373085367",
+        "text": "=Gmail\n\nSubject: {{ $json.subject }}\nFrom: {{ $json.from.text }}\nBody: {{$json[\"text\"]}}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        1088
+      ],
+      "id": "ab7fd1cc-c968-4d9d-9a2f-423dda10c289",
+      "name": "Send a text message2",
+      "webhookId": "29599882-d966-4d7c-9fd3-fcfa3e39029f",
+      "credentials": {
+        "telegramApi": {
+          "id": "EnB5GKbXqcPhsAE7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "8373085367",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        1248
+      ],
+      "id": "1ef6c9e3-fa84-4d1d-aee5-477e2f791eb5",
+      "name": "Send a photo message1",
+      "webhookId": "be9a08dd-6d3a-4c1c-8b46-9cb5f51f53f7",
+      "credentials": {
+        "telegramApi": {
+          "id": "EnB5GKbXqcPhsAE7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "image/",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "3be847c4-d512-4641-acab-55e019302525"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "9d979efb-306f-4f38-8502-3843b9984883",
+                    "leftValue": "={{ $json.mimeType }}",
+                    "rightValue": "application/pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        624,
+        1376
+      ],
+      "id": "0e26f7ce-740b-4191-a7a3-f0e9010a77c8",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "8373085367",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        928,
+        1440
+      ],
+      "id": "28f9822d-c3f4-4b1a-996a-4a8ef2abc27e",
+      "name": "Send a document1",
+      "webhookId": "e32fe840-47e0-42e6-b7c1-cdab6d7dc40d",
+      "credentials": {
+        "telegramApi": {
+          "id": "EnB5GKbXqcPhsAE7",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.all()[0].binary\nconst attachments = [];\n\nfor (const [key, att] of Object.entries(data)) {\n  attachments.push({\n    json: {\n      fileName: att.fileName,\n      mimeType: att.mimeType,\n    },\n    binary: {\n      data: {\n        data: att.data,\n        mimeType: att.mimeType,\n        fileName: att.fileName,\n      }\n    }\n  });\n}\n\nreturn attachments"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        320,
+        1376
+      ],
+      "id": "1a05bd93-e936-4462-9551-6880774e57d8",
+      "name": "Parsing Attachment1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        144,
+        1168
+      ],
+      "id": "6d79058e-d5eb-4848-b178-ae20d56834dc",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "71NjT9log7izRdRv",
+          "name": "IMAP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Email Automation",
+        "height": 80,
+        "width": 160
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        1184
+      ],
+      "id": "84d2b667-bf7a-4364-b6a2-441a98d59b91",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a document1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsing Attachment1": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Parsing Attachment1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "94ff8b91-7231-498f-a03d-5590f88acecb",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8a53daf9b5f09ebb1d526a7f8a2ebe6753ab62b6a455ad63c7cd422d36827d52"
+  },
+  "id": "WPcM2jW4AukEIvTK",
+  "tags": []
+}
